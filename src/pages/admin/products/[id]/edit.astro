@@ -1,0 +1,112 @@
+---
+import ProductForm from "@/components/admin/products/ProductForm.astro";
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import { ServiceSchema } from "@/types";
+import CancelFormModal from "@/components/admin/products/CancelFormModal";
+//Obtiene el ID
+const { id } = Astro.params
+const res = await fetch(`${import.meta.env.PUBLIC_API_URL}/ticket_services/${id}`)
+//Si el APi falla redirecciona a la pagina 404
+if(!res.ok) return Astro.redirect('/404')
+const data = await res.json()
+//Valida respuestas del API
+const service = ServiceSchema.parse(data)
+---
+<!--Layoyut para editar servicios -->
+<AdminLayout title={`Editar Producto: ${service.title.rendered}`}>
+  <!--Formulario de edicion -->
+  <form id="product-edit-form" class="mx-auto max-w-4xl">
+    <ProductForm  service={service} />
+    <!--Id del servicio actualizado -->
+    <input type="hidden" value={service.id} name="id" />
+    
+    <div class="mt-6 flex items-center justify-end gap-x-6">
+      <!--Boton Cancelar -->
+      <button
+        id="cancel-button"
+        type="button"
+        class="rounded-md bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-xs hover:bg-red-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+      >Cancelar</button>
+      <!--Boton Guardar cambios -->
+      <button
+        id="submit-button"
+        type="submit"
+        class="rounded-md bg-orange-600 px-3 py-2 text-sm font-semibold text-white shadow-xs hover:bg-orange-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
+      >Guardar Cambios</button>
+    </div>
+  </form>
+  <!--Modal de cancelar -->
+  <CancelFormModal client:only="react" />
+</AdminLayout>
+
+<script>
+import { isInputError } from "astro:actions"
+import { actions } from "astro:actions"
+import { navigate } from "astro:transitions/client"
+import { toast } from "react-toastify"
+import { useCancelModalStore } from "@/stores/cancelModal"
+  //Referencias del formulario y el boton guardar cambios
+  const form = document.querySelector('#product-edit-form') as HTMLFormElement | null
+  const submitButton = document.querySelector('#submit-button') as HTMLButtonElement | null
+  //Boton cancelar
+  const cancelButoon = document.querySelector('#cancel-button') as HTMLButtonElement | null
+  if (cancelButoon) {
+    cancelButoon.addEventListener('click', () => {
+      //Abre el modal de cancelacion
+      useCancelModalStore.getState().setOpen(true)
+    })
+  }
+  //Variable para evitar multiples envios
+  let isSubmitting = false
+  //Registro de la accion del formulario enviado
+  if(form) {
+    form.addEventListener('submit', async e => {
+      e.preventDefault()
+      //Evita mas de un envio
+      if (isSubmitting) return
+      isSubmitting = true
+      //Deshabilita el boton mientras siga la accion
+      if (submitButton && cancelButoon) {
+        submitButton.disabled = true
+        submitButton.textContent = 'Guardando cambios...'
+        submitButton.classList.remove('bg-orange-600', 'hover:bg-orange-500')
+        submitButton.classList.add('bg-gray-400', 'cursor-not-allowed')
+        cancelButoon.disabled = true
+        cancelButoon.classList.remove('bg-red-600', 'hover:bg-red-500')
+        cancelButoon.classList.add('bg-gray-400', 'cursor-not-allowed')
+      }
+      //Obtiene el estado actual de la prioridad
+      const variablePriorityInput = document.querySelector('#variable_priority') as HTMLInputElement | null
+      const isVariablePriority = variablePriorityInput?.checked ?? false
+      //Contruye el formulario y añade la prioridad
+      const formData = new FormData(form)
+      formData.append('variable_priority', isVariablePriority ? "true" : "false")
+      //Ejecuta la accion de actualizar
+      const {data, error} = await actions.products.updateProduct(formData)
+      const inputErrors = isInputError(error) ? error.issues : []
+      //Si hay errores de validacion muestra mensajes, y permite un nuevo envio
+      if(error && inputErrors.length) {
+        inputErrors.forEach(error => {toast.error(error.message)})
+        isSubmitting = false
+        //Restaura el boton
+        if (submitButton && cancelButoon) {
+          submitButton.disabled = false
+          submitButton.textContent = 'Guardar Cambios'
+          submitButton.classList.remove('bg-gray-400', 'cursor-not-allowed')
+          submitButton.classList.add('bg-orange-600', 'hover:bg-orange-500')
+          cancelButoon.disabled = false
+          cancelButoon.classList.remove('bg-gray-400', 'cursor-not-allowed')
+          cancelButoon.classList.add('bg-red-600', 'hover:bg-red-500')
+        }
+        return
+      }
+      //Si la accion es correcta, muestra mensaje y redirije al listado de servicios
+      if(data && !error) {
+        toast.success(data.message)
+        setTimeout(() => {
+          navigate(`${import.meta.env.BASE_URL}admin/products`)
+        }, 1500);
+      }
+    })
+  }
+</script>

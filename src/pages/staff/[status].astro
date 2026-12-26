@@ -1,0 +1,63 @@
+---
+//src/pages/staff/[status].astro
+import { orderStatusOptions } from '@/utils/constants'
+import StaffOrdersLayout from "@/layouts/StaffOrdersLayout.astro";
+import StaffList from '@/components/staff/StaffList';
+//Obtiene el parametro "status" de la URL
+const {status} = Astro.params
+//Busca el estado correspondiente
+const currentStatus = orderStatusOptions.find(s => s.value === status)
+//si el estado no existe
+if (!currentStatus) {
+    return Astro.redirect('/staff')
+}
+//Obtener token de autentificación
+const token = Astro.cookies.get('TICKET_TOKEN')?.value
+//Obtener el área del staff actual
+let categoryName = 'Sin área asignada'
+if (!token) {
+    console.error('[Staff] No hay una sesión autenticada.');
+} else {
+    try {
+        const apiBase = import.meta.env.PUBLIC_API_URL_BASE;
+        if (!apiBase) {
+            throw new Error('PUBLIC_API_URL_BASE no está configurada.');
+        }
+        const apiUrl = `${apiBase.replace(/\/+$/, '')}/ticketera/v1/api/my-staff-area`;
+        const response = await fetch(apiUrl, {
+            method: 'GET',
+            headers: {
+                Authorization: `Bearer ${token}`,
+                Accept: 'application/json',
+            },
+        });
+        if (!response.ok) {
+            console.error(`[Staff] No se pudo consultar el área. HTTP ${response.status}`);
+        } else {
+            const areaData: unknown = await response.json();
+            if (typeof areaData === 'object' && areaData !== null && 'assigned_category_name' in areaData) {
+                const name = areaData.assigned_category_name;
+                if (typeof name === 'string' && name.trim() !== '') {
+                    categoryName = name.trim();
+                } else {
+                    categoryName = 'Sin área asignada';
+                }
+            } else {
+                console.error('[Staff] La respuesta no contiene assigned_category_name.');
+            }
+        }
+    } catch (error) {
+        console.error('[Staff] Error al consultar el área:', error);
+    }
+}
+//Titulo de la pagina
+const pageTitle = `Administrar Items de ${categoryName} - Estado: ${currentStatus.label}`
+---
+<!--Layout del staff -->
+<StaffOrdersLayout title={pageTitle}>
+    <!--Renderiza el listado de items de las ordenes -->
+    <StaffList
+        client:only="react"
+        status={currentStatus.value}
+    />
+</StaffOrdersLayout>

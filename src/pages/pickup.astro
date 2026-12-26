@@ -1,0 +1,21 @@
+---
+//src/pages/pickup.astro
+import Layout from "@/layouts/Layout.astro";
+import Logo from '@/assets/logo.svg'
+import PickUpDisplay from '@/components/order/PickUpDisplay'
+//Titulo
+const title = 'Lista de Ordenes'
+---
+<!--Layout de las ultimas ordenes completadas -->
+<Layout title={title}>
+    <main class="bg-orange-400 min-h-screen py-20">
+        <div class="max-w-7xl mx-auto p-20 shadow bg-white rounded-2xl space-y-10 flex flex-col items-center">
+            <h1 class="text-4xl font-black">{title}</h1>
+            <Logo />
+            <!--Renderizado de las ultimas ordenes completadas -->
+            <PickUpDisplay 
+                client:only="react"
+            />
+        </div>
+    </main>
+</Layout>

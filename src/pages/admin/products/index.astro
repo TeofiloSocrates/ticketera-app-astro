@@ -1,0 +1,35 @@
+---
+import ProductsTable from "@/components/admin/products/ProductsTable.astro";
+import AdminProductsLayout from "@/layouts/AdminProductsLayout.astro";
+import { ServicesSchema } from "@/types";
+//Cantidad de servicios que se mostraran
+const PRODUCTS_PER_PAGE = 10
+//Obtiene el número de pagina desde la URL si ni se especifica se usala pagina 1
+const PAGE = Astro.url.searchParams.get('page') ?? "1"
+//Solicita a la API el listado de servicos
+const res = await fetch(`${import.meta.env.PUBLIC_API_URL}/ticket_services?per_page=${PRODUCTS_PER_PAGE}&page=${PAGE}`)
+//Se verifica y redirige al listado desde a pagina 1
+if(!res.ok) return Astro.redirect(`${import.meta.env.BASE_URL}admin/products?page=1`)
+//Procesa y valida los datos de la API
+const data = await res.json()
+const services = ServicesSchema.parse(data)
+//Total de paginas
+const totalPages = res.headers.get( 'X-WP-TotalPages' )!
+---
+<!--Layout para administrar los servicios -->
+<AdminProductsLayout 
+    title="Administrar Servicios"
+    page={+PAGE}
+    totalPages={+totalPages}
+>
+    <!--Contenido insertado antes de la tabla mediante el slot
+        Acceso al formulario de creacion -->
+    <div slot="before-products-table" class="mt-10">
+        <a 
+            href={`${import.meta.env.BASE_URL}admin/products/new`}
+            class="bg-red-500 hover:bg-red-600/90 text-white transition-colors px-5 py-2 rounded font-bold"
+        >Nuevo Servicio</a>
+    </div>
+    <!--Tabla de los servicios desde la API -->
+    <ProductsTable services={services} />
+</AdminProductsLayout>

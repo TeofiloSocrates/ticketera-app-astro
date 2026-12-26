@@ -1,0 +1,79 @@
+---
+//src/layouts/OrderLayout.astro
+import { ClientRouter } from "astro:transitions";
+import CategoriesSidebar from "@/components/categories/CategoriesSidebar.astro";
+import Layout from "./Layout.astro";
+import OrderDrawer from "@/components/order/OrderDrawer";
+---
+<!--Habilita transiciones de vista de Astro para esta seccion -->
+<ClientRouter />
+<!--Layout para la interfaz de creacion de pedidos -->
+<Layout title="Sistema de Soporte">
+    <div class="md:flex">
+        <CategoriesSidebar />
+        <main class="md:flex-1 md:h-screen md:overflow-y-scroll p-5">
+            <slot />
+        </main>
+        <!--Drawer del ticket, isla React montada globalmente en este layout -->
+        <OrderDrawer client:only="react" />
+    </div>
+    <!--Modal persistente de carga de categorías-->
+    <div
+        id="category-loading-modal"
+        transition:persist="category-loading-modal"
+        class="fixed inset-0 z-100 hidden items-center justify-center bg-black/50"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="category-loading-title"
+    >
+        <div class="mx-4 flex w-full max-w-sm flex-col items-center gap-4 rounded-xl bg-white p-8 text-center shadow-xl">
+            <div
+                class="h-12 w-12 animate-spin rounded-full border-4 border-orange-200 border-t-orange-600"
+                aria-hidden="true"
+            ></div>
+            <h2
+                id="category-loading-title"
+                class="text-lg font-bold text-gray-900"
+            >
+                Cargando categoría...
+            </h2>
+            <p class="text-sm text-gray-600">
+                Estamos preparando la siguiente categoría. Espere un momento.
+            </p>
+        </div>
+    </div>
+</Layout>
+<script>
+    const showCategoryLoadingModal = () => {
+        const modal = document.getElementById("category-loading-modal");
+        if (modal) {
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+    };
+    const hideCategoryLoadingModal = () => {
+        const modal = document.getElementById("category-loading-modal");
+        if (modal) {
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+    };
+    //Detecta clics en los enlaces, incluso después de navegar con Astro
+    document.addEventListener("click", (event) => {
+        if (!(event.target instanceof Element)) return;
+        const link = event.target.closest<HTMLAnchorElement>("a[data-category-link]");
+        if (!link) return;
+        //Respeta la apertura de pestañas y ventanas nuevas.
+        if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || link.target === "_blank") {
+            return;
+        }
+        const destination = new URL(link.href, window.location.href);
+        //No mostrar el modal si el destino es la misma URL
+        if (destination.href === window.location.href) return;
+        showCategoryLoadingModal();
+    });
+    //Oculta el modal cuando Astro termina de cargar la nueva vista.
+    document.addEventListener("astro:page-load", () => {
+        hideCategoryLoadingModal();
+    });
+</script>

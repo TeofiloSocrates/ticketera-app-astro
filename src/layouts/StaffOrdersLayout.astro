@@ -1,0 +1,22 @@
+---
+import { orderStatusOptions } from "@/utils/constants";
+import ItemStatusNav from "@/components/staff/ItemStatusNav.astro";
+import StaffLayout from "./StaffLayout.astro";
+import StaffList from "@/components/staff/StaffList";
+interface Props {
+  title: string
+}
+const { title } = Astro.props
+const {status} = Astro.params
+//Busca el estado actual entre las opciones validar, según el parametro de ruta
+const currentStatus = orderStatusOptions.filter(s => s.value === status)[0]
+---
+<!--Layout especifico para la vista de staff filtrada por estado de item -->
+<StaffLayout title={title}>
+  <h2 class="text-xl mb-5">Filtrar Items:</h2>
+  <ItemStatusNav />
+  <div class="md:flex py-10">
+    <!--Lista de items filtradas; si no hay estadoen la URL usa 'pending' por defecto -->
+    <StaffList client:only="react" status={status ?? 'pending'} />
+  </div>
+</StaffLayout>

@@ -1,0 +1,79 @@
+---
+import { actions, isInputError } from "astro:actions" 
+import AuthLayout from "@/layouts/AuthLayout.astro"
+import ErrorMessage from '@/components/ui/ErrorMessage.astro'
+import { isActionError } from "astro:actions"
+//Recupera el resultado de la accion de inicio de sesion
+const result = Astro.getActionResult(actions.auth.signIn)
+//Obtiene error del formulario
+const inputErrors = isInputError(result?.error) ? result.error.fields : {}
+//Mensajes de erro durante la autenticacion
+const actionError = isActionError(result?.error) ? result.error.message : null
+//Inicio de sesion exitosa, determina la ruta segun el rol
+if(result?.data && !result.error) {
+  const redirectPath = {
+    administrator: `${import.meta.env.BASE_URL}admin`,
+    freshcoffee_staff: `${import.meta.env.BASE_URL}staff`,
+    freshcoffee_customer: `${import.meta.env.BASE_URL}`,
+  }[result.data.role ?? ''] ?? '/auth/login'
+  //Redireccion a la ruta correspondiente
+  return Astro.redirect(redirectPath)
+}
+---
+<!--Layout de inicio de sesion -->
+<AuthLayout title="Iniciar Sesión">
+    <!--Muestra mensaje si hay un error de autenticacion-->
+    {actionError && <ErrorMessage>{actionError}</ErrorMessage>}
+  <!--Formulario de inicio de sesion -->
+  <form
+    action={actions.auth.signIn}
+    method="POST"
+    class="space-y-6 mt-5 w-full"
+    novalidate
+  >
+    <!--Campo de nombre del usuario -->
+    <div>
+      <label for="username" class="block text-sm/6 font-medium text-gray-900"
+        >Usuario:</label
+      >
+      <div class="mt-2">
+        <input
+          type="text"
+          name="username"
+          id="username"
+          class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-amber-600 sm:text-sm/6"
+        />
+      </div>
+    </div>
+    <!--Error del campo de nombre -->
+    {inputErrors.username && (
+        <ErrorMessage>{inputErrors.username}</ErrorMessage>
+    )}
+    <!--Campo de la contraseña -->
+    <div>
+      <label for="password" class="block text-sm/6 font-medium text-gray-900"
+        >Password</label
+      >
+      <div class="mt-2">
+        <input
+          type="password"
+          name="password"
+          id="password"
+          class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-amber-600 sm:text-sm/6"
+        />
+      </div>
+        <!--Error del campo de contraseña -->
+        {inputErrors.password && (
+            <ErrorMessage>{inputErrors.password}</ErrorMessage>
+        )}
+    </div>
+    <!--Boton para validar credenciales e iniciar sesion -->
+    <div>
+      <button
+        type="submit"
+        class="flex w-full justify-center rounded-md bg-black px-3 p-2 font-bold text-lg text-white shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 cursor-pointer"
+        >Iniciar Sesión</button
+      >
+    </div>
+  </form>
+</AuthLayout>

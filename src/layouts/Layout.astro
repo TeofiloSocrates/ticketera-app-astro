@@ -1,0 +1,27 @@
+---
+//src/layouts/Layout.astro
+import ToastNotification from '@/components/ui/ToastNotification'
+import "react-toastify/dist/ReactToastify.css"
+import '@/styles/global.css'
+
+interface Props {
+	title: string
+}
+const {title} = Astro.props
+---
+<!--Layout raiz de toda la aplicacion -->
+<!doctype html>
+<html lang="es" class="h-full bg-white">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width" />
+		<link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
+		<meta name="generator" content={Astro.generator} />
+		<title>Area Soporte - {title}</title>
+	</head>
+	<body class="h-full">
+		<slot />
+		<!--Isla react, montada una vez para mostrar toasts en la app -->
+		<ToastNotification client:only="react" />
+	</body>
+</html>

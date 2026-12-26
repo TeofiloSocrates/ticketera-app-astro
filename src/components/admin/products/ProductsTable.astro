@@ -1,0 +1,60 @@
+---
+import { Picture } from 'astro:assets'
+import ProductMenu from './ProductMenu'
+import type { Service } from '@/types'
+
+interface Props {
+  //Lista de servicios a renderizar en la tabla
+  services: Service[]
+}
+const { services } = Astro.props
+---
+  <!--Cuerpo de una tabla -->
+ <tbody class="divide-y divide-gray-200">
+    {
+      services.map((service) => (
+        <tr>
+          <!--Columna de imagen destacada del servicio -->
+          <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+            {service.featured_images && service.featured_images.medium ? (
+              //Si existe la imagen en tamaño "medium" la renderiza optimizada usando Picture de Astro
+              <Picture
+                src={service.featured_images.medium.url}
+                alt={`Imagen del Servicio ${service.title.rendered}`}
+                width={service.featured_images.medium.width}
+                height={service.featured_images.medium.height}
+                formats={['avif', 'webp']}
+                class="size-28 object-cover rounded-lg"
+              />
+            ) : (
+                //Si no hay imagen, muestra un placeholder gris
+                <div class="size-28 rounded-lg bg-gray-400">
+                  Sin imagen
+                </div>
+            )}
+          </td>
+          <!--Columna del monbre del servicio -->
+          <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-0">
+                {service.title.rendered}
+          </td>
+          <!--Columna de categoria -->
+          <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+            <a
+              class="bg-orange-500 p-1 text-white rounded"
+              href={`${import.meta.env.BASE_URL}admin/products/${service.ticket_category.slug}`}
+            >
+                {service.ticket_category.name}
+            </a>
+          </td>
+          <!--Columna de acciones -->
+          <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-0">
+            <ProductMenu
+                client:only="react"
+                name={service.title.rendered}
+                id={service.id}
+            />
+          </td>
+        </tr>
+      ))
+    }
+  </tbody>

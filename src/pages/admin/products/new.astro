@@ -1,0 +1,101 @@
+---
+import ProductForm from "@/components/admin/products/ProductForm.astro";
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import CancelFormModal from "@/components/admin/products/CancelFormModal";
+---
+<!--Layaout para crear un nuevo servicio -->
+<AdminLayout title='Nuevo Servicio'>
+  <!--Formulario para crear nu nuevo servicio -->
+  <form id="product-form" class="mx-auto max-w-4xl">
+    <ProductForm />
+    <div class="mt-6 flex items-center justify-end gap-x-6">
+      <!--Boton Cancelar -->
+      <button
+        id="cancel-button"
+        type="button"
+        class="rounded-md bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-xs hover:bg-red-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+      >Cancelar</button>
+      <!--Boton crear un nuevo servicio -->
+      <button
+        id="submit-button"
+        type="submit"
+        class="rounded-md bg-orange-600 px-3 py-2 text-sm font-semibold text-white shadow-xs hover:bg-orange-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
+        >Crear Servicio</button>
+      </div>
+  </form>
+  <!--Modal de cancelar -->
+  <CancelFormModal client:only="react" />
+</AdminLayout>
+<script>
+  import { isInputError } from "astro:actions"
+  import { actions } from "astro:actions"
+  import { navigate } from "astro:transitions/client"
+  import { toast } from "react-toastify"
+  import { useCancelModalStore } from "@/stores/cancelModal"
+  //Obtener las referncias del formulario y el boton
+  const form = document.querySelector('#product-form') as HTMLFormElement | null
+  const submitButton = document.querySelector('#submit-button') as HTMLButtonElement | null
+  //Boton cancelar
+  const cancelButoon = document.querySelector('#cancel-button') as HTMLButtonElement | null
+  if (cancelButoon) {
+    cancelButoon.addEventListener('click', () => {
+      //Abre el modal de cancelacion
+      useCancelModalStore.getState().setOpen(true)
+      //navigate('/admin/products')
+    })
+  }
+  //Evita la doble accion de crear
+  let isSubmitting = false
+  //Registra el envio del formulario
+  if(form) {
+    form.addEventListener('submit', async e => {
+      e.preventDefault()
+      //Inpide el doble envio del formulario
+      if (isSubmitting) return
+      isSubmitting = true
+      //Desabilida el boton mientras siga la accion
+      if (submitButton && cancelButoon) {
+        //Desabilita el boton subir
+        submitButton.disabled = true
+        submitButton.textContent = 'Creando servicio...'
+        submitButton.classList.remove('bg-orange-600', 'hover:bg-orange-500')
+        submitButton.classList.add('bg-gray-400', 'cursor-not-allowed')
+        //Desabilita el boton cancelar
+        cancelButoon.disabled = true
+        cancelButoon.classList.remove('bg-red-600', 'hover-red-500')
+        cancelButoon.classList.add('bg-gray-400', 'cursor-not-allowed')
+      }
+      //Obtiene el estado de la prioridad
+      const isVariablePriority = (document.querySelector('#variable_priority') as HTMLInputElement)?.checked ?? false
+      //Contruye el formulario con la informacion recibida
+      const formData = new FormData(form)
+      formData.append('variable_priority', isVariablePriority ? "true" : "false")
+      //Ejecuta la accion de registro y comprueba si existe un error de validacion
+      const {data, error} = await actions.products.addProduct(formData)
+      const inputErrors = isInputError(error) ? error.issues : []
+      //Si existe un error permite volver a enviar el formulario
+      if(error && inputErrors.length) {
+        inputErrors.forEach(error => toast.error(error.message))
+        //Restaura el boton
+        isSubmitting = false
+        if (submitButton && cancelButoon) {
+          submitButton.disabled = false
+          submitButton.textContent = 'Crear Servicio'
+          submitButton.classList.remove('bg-gray-400', 'cursor-not-allowed')
+          submitButton.classList.add('bg-orange-600', 'hover:bg-orange-500')
+          cancelButoon.disabled = false
+          cancelButoon.classList.remove('bg-grat-400', 'cursor-not-allowed')
+          cancelButoon.classList.remove('bg-red-600', 'hover:bg-red-500')
+        }
+        return
+      }
+      //Notificacion de crewacion y redirige a la lista de servicios
+      if(data && !error) {
+        toast.success(data.message)
+        setTimeout(() => {
+          navigate(`${import.meta.env.BASE_URL}admin/products`)
+        }, 1500);
+      }
+    })
+  }
+</script>

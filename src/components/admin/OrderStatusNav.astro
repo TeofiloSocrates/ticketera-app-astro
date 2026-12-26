@@ -1,0 +1,16 @@
+---
+import { currentPage } from "@/utils";
+import { orderStatusOptions } from '@/utils/constants'
+//Obtenemos la ruta actual del navegador
+const current = Astro.url.pathname
+---
+<nav class="flex gap-5">
+  <!--Recorremos todas las operaciones de estados definidos -->
+  {orderStatusOptions.map( status => (
+    //Creamos un enlace para cada estado
+    <a 
+      href={`${import.meta.env.BASE_URL}admin/orders/${status.value}`}
+      class={`${currentPage(`${import.meta.env.BASE_URL}admin/orders/${status.value}`, current) ? 'bg-orange-600' : 'bg-orange-400'} hover:bg-orange-500 transition-colors p-2 text-white rounded`}
+    >{status.label}</a>
+  ))}
+</nav>

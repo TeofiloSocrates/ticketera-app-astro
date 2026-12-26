@@ -1,0 +1,15 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Logo from '@/assets/logo.svg'
+---
+<!--Layout de la pagina 404 -->
+<Layout title="Pagina No Encontrada">
+    <div class="mt-20 flex flex-col items-center gap-5">
+        <Logo />
+        <!--Redireccionamiento a la pagina de inicio -->
+        <p class="text-xl font-bold">
+            Tal vez quieras ir al - 
+            <a href={`${import.meta.env.BASE_URL}auth/login`} class="text-orange-400"> Inicio</a>
+        </p>
+    </div>
+</Layout>

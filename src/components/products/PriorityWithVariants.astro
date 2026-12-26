@@ -1,0 +1,20 @@
+---
+//src/components/products/PriorityWithVariants.astro
+import type { ServiceWithVariablePriority } from '@/types'
+import ServicePriorityMenu from './ServicePriorityMenu'
+interface Props {
+    service: ServiceWithVariablePriority
+}
+const {service} = Astro.props
+//Claves fijas de los niveles de prioridad en el orden esperado por el ACF
+const keys = ['baja', 'mediana', 'alta', 'critica'] as const
+//Extrae cada objeto de variante desde el ACF del servicio
+const variants = keys.map(key => service.acf[key])
+---
+<!--Renderiza el menú desplegable con las 4 variantes de prioridad -->
+<ServicePriorityMenu 
+    client:only="react"
+    id={service.id}
+    name={service.title.rendered}
+    variants={variants}
+/>

@@ -1,0 +1,25 @@
+---
+//src/components/admin/CategoriesList.astro
+import { CategoriesSchema } from "@/types"
+import { currentPage } from "@/utils"
+//Realizamos una peticion a la API para obtener las categorias
+const res = await fetch(`${import.meta.env.PUBLIC_API_URL}/ticket_categories`)
+const json = await res.json()
+const categories = CategoriesSchema.parse(json)
+//Obtenemos el parametro "category" de la URl
+const { category } = Astro.params
+---
+<h2 class="text-xl mb-5">Categorías: </h2>
+<!--Contendor de los enlaces de navegacion -->
+<nav class="flex gap-5">
+    <!--Enlace para mostrar todos los servicios -->
+    <a 
+        href={`${import.meta.env.BASE_URL}admin/products`}
+        class={`${!category ? 'bg-orange-600' : 'bg-orange-400'} hover:bg-orange-500 transition-colors p-2 text-white rounded`}
+    >Ver Todos</a>
+    <!--Recorremos todas las categorias obtenidas del API y generamos un enlace para cada una -->
+    {categories.map(cat => <a
+        href={`${import.meta.env.BASE_URL}admin/products/${cat.slug}`}
+        class={`${currentPage(cat.slug, category!) ? 'bg-orange-600' : 'bg-orange-400' } bg-orange-400 hover:bg-orange-500 transition-colors p-2 text-white rounded`}
+    >{cat.name}</a>)}
+</nav>

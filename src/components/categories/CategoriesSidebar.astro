@@ -1,0 +1,25 @@
+---
+//src/componentes/cateogires/CategoriesSidebar.astro
+import Logo from '@/assets/logo.svg'
+import { CategoriesSchema } from '@/types'
+import CategoryCard from '@/components/categories/CategoryCard.astro'
+import {fetchJsonCached} from '@/utils/serverFetchCache'
+//Las categorías son datos públicos relativamente estables: caché de 5 minutos
+const url = `${import.meta.env.PUBLIC_API_URL}/ticket_categories`
+//const res = await fetch(`${import.meta.env.PUBLIC_API_URL}/ticket_categories`)
+const json = await fetchJsonCached<unknown>(url, 5 * 60 * 1000)//const json = await res.json()
+//Valida/parsea la respuesta contra el esquema esperado
+const categories = CategoriesSchema.parse(json)
+---
+<!--Sidebar de navegación por categorías -->
+<aside class="md:w-80 md:h-screen border-r border-b-gray-200">
+    <div class="flex justify-center p-5">
+        <Logo />
+    </div>
+    <!--Renderiza una tarjeta clickeable por categoría -->
+    {categories.map(category => <CategoryCard category={category} />)}
+    <!--Boton de cerrar sesion -->
+    <div class="flex justify-center p-5">
+        <!-- <LogoutButton /> -->
+    </div>
+</aside>

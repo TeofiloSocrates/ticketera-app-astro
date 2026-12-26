@@ -1,0 +1,19 @@
+<!--Boton para cerra sesion: usa un scrip de cliente -->
+<button
+     class=" bg-red-500 hover:bg-red-600 text-lg text-white w-full mt-5 p-3 uppercase font-bold cursor-pointer rounded-xl"
+     id="logout-button"
+>Cerrar Sesión</button>
+<script>
+     import { actions } from "astro:actions";
+     import { navigate } from 'astro:transitions/client'
+     //Selecciona el boton en el DOM y le asocia el evento de click
+     const logouthBtn = document.querySelector('#logout-button')
+     if(logouthBtn) {
+          logouthBtn.addEventListener('click', () => {
+               //Llama la accion de cierre de sesion
+               actions.auth.signOut()
+               //Redirige al login
+               navigate(`${import.meta.env.BASE_URL}auth/login`)
+          })
+     }
+</script>

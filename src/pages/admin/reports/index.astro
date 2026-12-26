@@ -1,0 +1,20 @@
+---
+//src/pages/admin/reports/index.astro
+import AdminReportsLayout from "@/layouts/AdminReportsLayout.astro";
+//nuevo
+import ReportsPanel from "@/components/admin/reports/ReportsPanel";
+---
+<AdminReportsLayout title="Reportes">
+    <div class="space-y-6">
+        <!--Encabezado-->
+        <div>
+            <h2 class="text-2xl font-semibold text-gray-900">
+                Sistema de reportes del sistema de tickets
+            </h2>
+            <p class="mt-1 text-sm text-gray-500">
+                Genera reportes de las solicitudes de RCU.
+            </p>
+        </div>
+        <ReportsPanel client:only="react" />
+    </div>
+</AdminReportsLayout>

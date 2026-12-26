@@ -1,0 +1,19 @@
+---
+//src/pages/cliente/verificar.astro
+import Layout from '@/layouts/Layout.astro';
+import CustomerOtpForm from '@/components/cliente/CustomerOtpForm';
+
+const purpose = Astro.url.searchParams.get('purpose') === 'tracking'
+  ? 'tracking'
+  : 'create_order';
+
+const title = purpose === 'tracking'
+  ? 'Verificar seguimiento'
+  : 'Verificar identidad';
+---
+
+<Layout title={title}>
+  <main class="min-h-screen bg-gray-100 px-4 py-10">
+    <CustomerOtpForm client:only="react" purpose={purpose} />
+  </main>
+</Layout>

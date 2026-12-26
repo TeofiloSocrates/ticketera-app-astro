@@ -1,0 +1,41 @@
+---
+//src/components/categories/CategoryCard.astro
+import type { Category } from '@/types'
+interface Props {
+    category: Category
+}
+const { category } = Astro.props
+//Determina si esta categoría es la que está actualmente activa
+const currentCategory = () => category.slug === Astro.params.category
+//Verifica si la categoría tiene un icono válido
+const icon = category.acf.icon
+const iconUrl = typeof icon === 'string' ? icon : icon && typeof icon === 'object' ? (typeof icon.sizes?.rcu_category_icon === 'string' ? icon.sizes.rcu_category_icon : icon.url) : null
+const iconWidth = icon && typeof icon === 'object' ? (typeof icon.sizes?.['rcu_category_icon-width'] === 'number' ? icon.sizes['rcu_category_icon-width'] : icon.width) : 150
+const iconHeight = icon && typeof icon === 'object' ? (typeof icon.sizes?.['rcu_category_icon-height'] === 'number' ? icon.sizes['rcu_category_icon-height'] : icon.height) : 150
+---
+<!--Tarjeta de categoría -->
+<div  class={`${currentCategory() ? 'bg-orange-400' : 'hover:bg-gray-200'} flex items-center gap-4 p-3 border-t border-gray-200 last-of-type:border-b transition-colors duration-200`}>
+    <!--Ícono de la categoría-->
+    {iconUrl ? (
+        <img
+            src={iconUrl}
+            alt={`Imagen Servicio ${category.name}`}
+            width={iconWidth}
+            height={iconHeight}
+            loading="lazy"
+            decoding="async"
+            class="w-20 h-20 object-contain"
+        />
+    ) : (
+        //Contenedor cuando no existe icono
+        <div class="w-20 h-20 flex items-center justify-center text-gray-400 text-sm">
+            Sin icono
+        </div>
+    )}
+    <!--Enlace a la vista de creación de orden para esta categoría -->
+    <a
+        href={`${import.meta.env.BASE_URL}order/${category.slug}`}
+        data-category-link
+        class="text-xl font-bold"
+    >{category.name}</a>
+</div>

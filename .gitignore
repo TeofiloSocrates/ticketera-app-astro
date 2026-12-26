@@ -1,0 +1,34 @@
+# Astro
+dist/
+.astro/
+
+# dependencias
+node_modules/
+vendor/
+
+# logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# variables de entorno y claves
+.env
+.env.*
+!.env.example
+wp-config.php
+
+# WordPress (núcleo y archivos subidos)
+wp-admin/
+wp-includes/
+**/wp-content/uploads/
+
+# base de datos y comprimidos
+*.sql
+*.zip
+
+# sistema y editores
+.DS_Store
+Thumbs.db
+.idea/

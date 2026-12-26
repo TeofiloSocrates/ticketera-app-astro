@@ -1,0 +1,18 @@
+---
+//src/pages/admin/orders/[status].astro
+import AdminOrdersLayout from "@/layouts/AdminOrdersLayout.astro";
+import { orderStatusOptions } from '@/utils/constants'
+import OrderList from '@/components/admin/orders/OrderList'
+//Obtiene el estado enviado en la url
+const {status} = Astro.params
+//Busca el estado dentro de los estados permitidos
+const currentStatus = orderStatusOptions.filter(s => s.value === status)[0]
+---
+<!--Renderiza ellayout de administracion -->
+<AdminOrdersLayout title=`Administrar Ordenes - ${currentStatus.label} `>
+    <!--Muestra las ordenes deacuerdo al estado -->
+    <OrderList
+        client:only="react"
+        status={currentStatus.value}
+    />
+</AdminOrdersLayout>
